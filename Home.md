@@ -48,9 +48,25 @@ schedulerUnlock()
 
 --------------------------------------------------------------------------------------------------------------------------------------------
 
-우선 mlfq 알고리즘 구현을 위해 프로세서당 추가적으로 필요한 변수를 생각해보면
+우선 mlfq 알고리즘 구현을 위해 프로세서당 추가적으로 필요한 변수를 생각해보면,
+1. 해당 프로세스가 어떤 레벨을 나타내는지 알려주는 변수(int)
+2. 해당 프로세스의 time quantum(int)
+3. 같은 레벨에서의 프로세스의 순서
+
+trap.c 111 
 
 
+
+조건 추가해서 프로세스가 저거 만족하는 틱일때 yield()함
+ 
+<img width="653" alt="image" src="https://user-images.githubusercontent.com/122242217/230097807-8236e5a1-b203-44be-a52d-244a4079142c.png">
+
+
+proc.c 352
+
+<img width="366" alt="image" src="https://user-images.githubusercontent.com/122242217/230097578-67fb22b7-8a2e-4be2-aa29-02fab6747037.png">
+
+time_quantum 선언(?)
 
 
 
