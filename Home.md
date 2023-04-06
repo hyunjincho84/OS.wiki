@@ -86,4 +86,6 @@ proc구조체
 <img width="213" alt="image" src="https://user-images.githubusercontent.com/122242217/230287020-d4f5313f-663b-47ff-99ac-aaeedbd84e30.png">
 
 
-userinit() -> 여기에서 ptable 초기화
+
+
+mlfq함수 작성하기 -> 내려주는거
