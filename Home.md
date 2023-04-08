@@ -96,5 +96,4 @@ proc구조체
 
 
 
-
-mlfq함수 작성하기 -> 내려주는거
+syscall등록 완료 prc_syscall.c에서 함수정의하기
