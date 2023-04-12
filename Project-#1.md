@@ -1,4 +1,4 @@
-1. 함수 5개의 시스템콜 등록
+# 1. 함수 5개의 시스템콜 등록
 
 
 _____________________________________________________
@@ -57,9 +57,42 @@ trap.c
 
 25 25번에서 SETGATE를 통해 129 130 인터럽트를 유저모드에서 사용할 수 있게 만들어 주고, trap 함수에서 129 130 인터럽트에 대해 각각 schedulerLock과 scheculerUnlock을 호출해 준다.
 
+_____________________________________________________
+
+# 2. 스케줄링 알고리즘 구현
+
+_____________________________________________________
+proc.h
+
+<img width="585" alt="image" src="https://user-images.githubusercontent.com/122242217/231481352-3b5b1163-a277-4168-b18c-33ea6cbcb52f.png">
+
+다음과 같이 프로세스 구조체에 레벨 time_quantum 우선순위를 의미하는 변수를 추가해 주었다. 
+_____________________________________________________
+proc.c
+
+<img width="575" alt="image" src="https://user-images.githubusercontent.com/122242217/231481945-d5057524-d3a7-46ef-874d-36503a93a497.png">
+
+다음과 같이 Mlfq구조체를 만들고 생성된 프로세스의 주소값을 담아주는 구조체 배열 addr, 각각의 레벨에 존재하는 프로세스의 갯수를 의미하는 num, schedulerLock을 호출 했을 때, 해당 프로세스의 주소값이 들어가는 lock_proc을 선언해 주었다.
+
+<img width="355" alt="image" src="https://user-images.githubusercontent.com/122242217/231482493-aba1b0d2-fd57-4567-9dfc-550bb49f03fb.png">
+
+pinit 함수는 Mlfq의 값들을 초기화 해주는 기능을 한다. 모두 0으로 리셋을 해준다.
 
 
 _____________________________________________________
 
 
+trap.c
 
+<img width="252" alt="image" src="https://user-images.githubusercontent.com/122242217/231478032-392ebb99-fc3b-4ff4-bc19-3fe9e3b2efde.png">
+
+우선 trap함수에서 위의 코드부분이 time 인터럽트가 발생 했을 때 ticks++를 해준다. 이때 ticks의 변화량을 받아서 프로세스가 돌아갈때 변화량을 한번씩 빼주기 위해서 uint tmp_ticks를 선언해주고 time 인터럽트 발생시 증가 시켜줬다.
+
+
+<img width="620" alt="image" src="https://user-images.githubusercontent.com/122242217/231478740-fb5ece6b-9363-43e6-be0f-2e899d2774d8.png">
+
+위의 조건문은 현재 프로세스의 상태가 RUNNING이고, time 인터럽트가 발생할 때 만족한다. 즉, 활동중인 프로세스에서 1틱당 동작한다. 우선, tmp_ticks(tick의 변화량)을 현재 프로세스의 time_quantum에서 빼주고, tmp_ticks를 0으로 리셋해주고 다음 if문에서 재사용할 수 있게 끔 해준다. 이때, 프로세스의 레벨이 2일때 프로세스의 priority 값을 0까지 감소시켜주고 time_quantum을 다시 8로 맞춰준다. 
+
+125번줄의 if문을 설명하기전에 xv6가 생성하는 프로세스에 대한 설명을 하자면, xv6를 boot했을때 init 프로세스와 shell 프로세스가 자동으로 생성된다. 나는 이 두개의 프로세스의 레벨을 -1이라고 초기화 해주고 mlfq에서 0레벨에 첫번째 두번째 인덱스에 고정을 시켜주었다. 그러기 위해서 125번 줄에서 하위 큐로 내려가는 것을 방지하기위해서 time_quantum이 0보다 작아지면 다시 4로 리셋 해주었다. 
+
+그리고 마지막으로 yield()함수를 호출해서 cpu를 놓는다. 이는 1tick마다 놓는다고 생각하면 된다. 
