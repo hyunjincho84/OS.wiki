@@ -103,16 +103,36 @@ _____________________________________________________
     화해주고, global tick즉 ticks를 0으로 리셋해준다.
 
 ### scheduler
-    이 함수에서 스케줄링이 구현이 된다. 우선, ptable.Mlfq.addr을 돌면서 state가 RUNNABLE한 프로세스를 찾으면 그 프로세스에 대해 스케줄링을 한다. 
-실행할 프로세스를 찾기전 ticks가 100을 넘기게되면 priority boost를 일어나게 해준다. 또한, 만약 schedulerLock함수에 의해 ptable.Mlfq.lock_proc에 프로세스의 주소값이 들어온다면 그 프로세스를 실행할 수 있게 해준다.
+    이 함수에서 스케줄링이 구현이 된다. 우선, ptable.Mlfq.addr을 돌면서 state가 RUNNABLE 
+    한 프로세스를 찾으면 그 프로세스에 대해 스케줄링을 한다. 
+    실행할 프로세스를 찾기전 ticks가 100을 넘기게되면 priority boost를 일어나게 해준다. 
 
 <img width="602" alt="image" src="https://user-images.githubusercontent.com/122242217/231492189-0657c354-bfd7-4c29-90ea-5104974863c7.png">
 
-위의 부분은 L2에서의 우선순위와 FCFS를 구현한 부분이다. L2를 돌면서 priority값이 가장 작고 제일 앞에 있는 프로세스에게 cpu를 할당하는 것이다. 
+    위의 부분은 L2에서의 우선순위와 FCFS를 구현한 부분이다. L2를 돌면서 priority값이 가장 작고 
+    제일 앞에 있는 프로세스에게 cpu를 할당하는 것이다. 
 
-마지막으로, time_quantum값에 따라 init,shell 프로세스를 제외하고 레벨을 내려준다.
+    또한, 만약 schedulerLock 함수에 의해 ptable.Mlfq.lock_proc에 프로세스의 주소값이   
+    들어 온다면 그 프로세스를 최우선으로 실행할 수 있게 해준다.
 
-###
+    마지막으로, time_quantum값에 따라 init,shell 프로세스를 제외하고 레벨을 내려준다.
+
+### getLevel
+    현재 프로세스의 level을 리턴해 준다.
+
+### setRriority
+    해당 pid를 갖는 프로세스의 priority값을 변경해 준다.
+
+### schdulerLock
+    비밀번호가 맞았을때, lock_proc에 현재 프로세스를 넣어준다.
+    비밀번호가 틀렸다면, 명세서와 같이 출력하고 강제 종료 시킨다.
+
+
+### schdulerUnlock
+    비밀번호가 맞았다면, 우선, L0에서 init shell을 위한 첫번째 두번째 인덱스를 제외하고 나머지 
+    를 뒤로 한칸씩 밀고 세번째 인덱스에 현재 프로세스를 넣어준다. 그리고 그에 맞게 현재 프로세스의 
+    상태를 초기화 해준다. 
+    비밀번호가 틀렸다면, 명세서와 같이 출력하고 강제 종료 시킨다.
 _____________________________________________________
 
 
