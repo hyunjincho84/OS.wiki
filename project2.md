@@ -78,9 +78,173 @@ execute와 같은 방식으로 인자를 받아오고, 이것을 활용해서 se
 exit함수를 호출해서 프로그램을 종료한다.
 
 
+------------------------------------------------------------------------------------------------------------------------------------
+
+# thread
+
+## implement
+   + ### thread_create
+```
+int thread_create(thread_t *thread, void *(*start_routine)(void *), void *arg)
+{
+	struct proc *curproc;
+	struct proc *th;
+	uint sp;
+	uint ustack[2];
+
+	if ((th = allocproc()) == 0)
+	{
+		return -1;
+	}
+	acquire(&ptable.lock);
+	nextpid--;
+	curproc = myproc();
+
+	for (int i = 0; i < NOFILE; i++)
+		if (curproc->ofile[i])
+			th->ofile[i] = filedup(curproc->ofile[i]);
+	th->cwd = idup(curproc->cwd);
+	safestrcpy(th->name, curproc->name, sizeof(curproc->name));
+
+	curproc->sz = PGROUNDUP(curproc->sz);
+	if ((curproc->sz = allocuvm(curproc->pgdir, curproc->sz, curproc->sz + 2 * PGSIZE)) == 0)
+	{
+		return -1;
+	}
+	clearpteu(curproc->pgdir, (char *)(curproc->sz - 2 * PGSIZE));
+
+	sp = curproc->sz;
+	th->sz = curproc->sz;
+	// th->start_sp = curproc->sz;
+	th->tid = ++nexttid;
+	th->mainthread = curproc;
+	th->pid = curproc->pid;
+	th->isthread = 1;
+	th->pgdir = curproc->pgdir;
+	th->parent = curproc;
+	th->retval = 0;
+	curproc->th_num++;
+	// cprintf("th->parent->pid %d\n", th->parent->pid);
+	*th->tf = *curproc->tf;
+	*thread = th->tid;
+
+	ustack[0] = 0xffffffff;
+	ustack[1] = (uint)arg;
+	sp -= 8;
+	if (copyout(curproc->pgdir, sp, ustack, 8) < 0)
+		return -1;
+
+	th->tf->eax = 0;
+	th->tf->eip = (uint)start_routine;
+	th->tf->esp = sp;
+
+	th->state = RUNNABLE;
+
+	// cprintf("\ncreate tid: %d\n", th->tid);
+	release(&ptable.lock);
+	return 0;
+}
+```
+우선, 새로 만들 쓰레드를 alloc 해준다. 그 다음 메인 쓰레드에서 연 파일들을 복사해 주고, curproc->sz를 페이지 단위로 올려주고, 가드페이지와 스택패이지를 alloc 해준다. 그 후 쓰레드의 기본적인 변수들을 선언해 주고, trapframe도 복사해주고 만들어진 쓰레드의 스택에 선언된 ustack 값을 넣어준다. 그 후 th->tf의 필요한 값들을 선언해준다.
+
+   + ## thread_exit
+```
+void thread_exit(void *retval)
+{
+	struct proc *th = myproc();
+	// struct proc *p;
+	int fd;
+	// cprintf("\ntid:%d\n", th->tid);
+
+	if (th->tid == 0)
+	{
+		return;
+	}
+
+	// cprintf("aaaatid:%d th->reval:%d\n", th->tid, th->retval);
+	for (fd = 0; fd < NOFILE; fd++)
+	{
+		if (th->ofile[fd])
+		{
+			fileclose(th->ofile[fd]);
+			th->ofile[fd] = 0;
+		}
+	}
+
+	acquire(&ptable.lock);
+	th->retval = retval;
+
+	wakeup1(th->mainthread);
+	th->state = ZOMBIE;
+	// cprintf("\nexit th:%d\n", th->tid);
+	sched();
+
+	panic("thread zombie exit");
+}
+```
+exit함수는 열려있는 파일을 닫아주고, th->retval을 설정해주고 th->state 를 좀비로 만들어서 sched에서 죽게해준다.
+
+   + ## thread_join
+```
+int thread_join(thread_t thread, void **retval)
+{
+	struct proc *p;
+	// int havekids;
+	struct proc *curproc = myproc();
+	acquire(&ptable.lock);
+	for (;;)
+	{
+		// havekids = 0;
+		for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
+		{
+			if (p->mainthread != curproc || p->tid != thread)
+				continue;
+			if (p->state == ZOMBIE)
+			{
+				// Found one.
+				*retval = p->retval;
+				// cprintf("bbbbtid:%d th->reval:%d\n", p->tid, *retval);
+				kfree(p->kstack);
+				// deallocuvm(p->pgdir, p->start_sp + 2 * PGSIZE, p->start_sp);
+				p->kstack = 0;
+				p->pid = 0;
+				p->parent = 0;
+				p->name[0] = 0;
+				p->killed = 0;
+				p->tid = 0;
+				p->isthread = 0;
+				p->state = UNUSED;
+				p->mainthread = 0;
+				// p->retval = 0;
+				// cprintf("\njoin th:%d\n", p->tid);
+				release(&ptable.lock);
+				return 0;
+			}
+		}
+
+		// Wait for children to exit.  (See wakeup1 call in proc_exit.)
+		sleep(curproc, &ptable.lock); // DOC: wait-sleep
+	}
+}
+```
+thread_join은 자원을 회수해 준다. 해당되는 쓰레드를 찾아서 kstack을 회수해 준고, *retval을 설정해 준다.  
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+# trouble shooting
+기존 thread_test.c에서 test1에서는 2개의 쓰레드만 만들지만, 그냥 궁금해서 5개의 쓰레드를 만들고 종료하게끔 했을 때, retval을 제대로 받아주지 못했다. 이는 내가 thread_join함수에서 continue에 들어가는 조건문에 p->tid != thread 즉 해당 쓰레드를 종료하겠다 라는 조건을 빼먹었기 때문이었다.
 
 
 
