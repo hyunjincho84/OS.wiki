@@ -121,7 +121,7 @@ int thread_create(thread_t *thread, void *(*start_routine)(void *), void *arg)
 	th->pid = curproc->pid;
 	th->isthread = 1;
 	th->pgdir = curproc->pgdir;
-	th->parent = curproc;
+	th->parent = curproc->parent;
 	th->retval = 0;
 	curproc->th_num++;
 	// cprintf("th->parent->pid %d\n", th->parent->pid);
@@ -229,6 +229,39 @@ int thread_join(thread_t thread, void **retval)
 ```
 thread_join은 자원을 회수해 준다. 해당되는 쓰레드를 찾아서 kstack을 회수해 준고, *retval을 설정해 준다.  
 
+   ## exec
+     + clean_all_threads
+```
+void clean_all_threads()
+{
+	struct proc *p;
+	struct proc *curproc = myproc();
+	int a = 0;
+	acquire(&ptable.lock);
+	curproc->sz = PGROUNDUP(curproc->sz);
+	for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
+	{
+		if (p->pid == curproc->pid && p->tid != curproc->tid)
+		{
+			kfree(p->kstack);
+			p->kstack = 0;
+			p->pid = 0;
+			p->parent = 0;
+			p->name[0] = 0;
+			p->killed = 0;
+			p->tid = 0;
+			p->isthread = 0;
+			p->state = UNUSED;
+			p->mainthread = 0;
+			a++;
+		}
+	}
+	deallocuvm(curproc->pgdir,curproc->sz, curproc->sz - a * 2 *PGSIZE);
+	release(&ptable.lock);
+}
+```
+exec를 제외한 나머지 프로세스의 자원을 모두 회수해주고 dealloc을 통해서 uvm의 크기를 줄여준다. 이 함수를 exec함수에서 제일 처음에 호출해 준다.
+
 
 
 
@@ -246,5 +279,7 @@ thread_join은 자원을 회수해 준다. 해당되는 쓰레드를 찾아서 k
 # trouble shooting
 기존 thread_test.c에서 test1에서는 2개의 쓰레드만 만들지만, 그냥 궁금해서 5개의 쓰레드를 만들고 종료하게끔 했을 때, retval을 제대로 받아주지 못했다. 이는 내가 thread_join함수에서 continue에 들어가는 조건문에 p->tid != thread 즉 해당 쓰레드를 종료하겠다 라는 조건을 빼먹었기 때문이었다.
 
+
+thread_exec.c의 테스트 케이스에 대해서 원래는 새로 만들어지는 thread의 parent를 mainthread로 이어주었다. 하지만, 이것 때문에 hello를 출력하는 파일에서 exit함수를 호출해 주었을 때, wakeup1을 메인 쓰레드의 부모가 아닌 이미 지워진 mainthread를 깨워주어서 프로그램이 얼어버렸다. 그래서 새로 만들어지는 thread의 parent를 mainthread의 부모 프로세스로 이어주니 제대로 작동할 수 있었다. 
 
 
