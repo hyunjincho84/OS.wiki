@@ -262,7 +262,10 @@ void clean_all_threads()
 ```
 exec를 제외한 나머지 프로세스의 자원을 모두 회수해주고 dealloc을 통해서 uvm의 크기를 줄여준다. 이 함수를 exec함수에서 제일 처음에 호출해 준다.
 
+   ## kill ,exit
+     kill을 할 경우 프로세스의 killed를 1로 설정해주고 trap.c에서 exit 함수를 호출해 준다. 이때 exit 함수에서 join과 비슷하게 쓰레드일 경우 자원 회수를 해 주었다.
 
+   ## sbrk
 
 
 
