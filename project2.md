@@ -33,7 +33,7 @@ int setmemorylimit(int pid, int limit)
 	{
 		if (p->pid == pid)
 		{
-			if (p->sz * p->stacksize > limit)
+			if (p->sz  > limit)
 				return -1;
 			else
 			{
@@ -315,6 +315,21 @@ for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
 	}
 ```
 이를 해서 sz와 pgdir을 같게 만들어주었다. growproc에서는 if조건에서 p->tid!=0의 조건을 빼주었다.
+
+#test
++ ## exec2 setmemorylimit pmanager
+memtest 는 페이지 크기 만큼 malloc을 해주는 함수이다. 
+<img width="400" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/38b623ae-05ec-4826-8fb9-5de32319911c">
+
+다음은 pmanager의 test이다 pmanager에 exec2와 setmemory가 포함되어있다.
+
+![image](https://github.com/hyunjincho84/OS/assets/122242217/8692a5a3-b5a3-4e1e-aec7-823648e2e3f5)
+
++ ## thread
+![image](https://github.com/hyunjincho84/OS/assets/122242217/d6672422-c17b-420d-aa29-9137928b28d3)
+
+![image](https://github.com/hyunjincho84/OS/assets/122242217/f26c9c3f-55b1-48e2-9ffc-39ff63d0754a)
+모두 결과가 잘 나왔다.
 
 
 
