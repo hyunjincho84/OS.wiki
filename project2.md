@@ -1,3 +1,30 @@
+# 시스템콜 등록
+ + ## defs.h
+	
+<img width="644" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/c6907f69-e17e-4b80-8a1b-b5b7c774b67b">
+<img width="386" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/b7b97767-b342-456b-8516-e9df0d1b065e">
+
+
+ + ## user.h
+<img width="583" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/6c9f10c1-9616-4b79-9b85-6219fd20b855">
+
+ + ## usys.S
+<img width="204" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/826cfd77-9742-4612-9cce-e6adbd5078b2">
+ + ## syscall.h
+<img width="249" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/71feef68-c1ad-4950-999c-a5ace3f5ca7d">
+
+ + ## syscall.c
+<img width="287" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/2b2dde99-5401-4a0e-8992-0d32ae07a1b8">
+<img width="356" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/13d526d8-b5d6-427e-894b-02d078f75df4">
+
++ ## sysproc.c
+<img width="638" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/0b82cdb0-704e-427f-80af-0f44c7dba7ff">
+<img width="417" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/f0768413-19d2-4a38-b0f8-61b81ac2bd30">
+
+
+
+
+
 # 1.Process managment
 
 + ## exec2
