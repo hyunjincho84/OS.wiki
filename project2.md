@@ -115,9 +115,10 @@ int thread_create(thread_t *thread, void *(*start_routine)(void *), void *arg)
 {
 	struct proc *curproc;
 	struct proc *th;
+	struct proc *p;
 	uint sp;
 	uint ustack[2];
-
+	// cprintf("inside create\n");
 	if ((th = allocproc()) == 0)
 	{
 		return -1;
@@ -133,6 +134,7 @@ int thread_create(thread_t *thread, void *(*start_routine)(void *), void *arg)
 	safestrcpy(th->name, curproc->name, sizeof(curproc->name));
 
 	curproc->sz = PGROUNDUP(curproc->sz);
+	// cprintf("create tid %d sz:%d\n", curproc->tid, curproc->sz);
 	if ((curproc->sz = allocuvm(curproc->pgdir, curproc->sz, curproc->sz + 2 * PGSIZE)) == 0)
 	{
 		return -1;
@@ -141,7 +143,6 @@ int thread_create(thread_t *thread, void *(*start_routine)(void *), void *arg)
 
 	sp = curproc->sz;
 	th->sz = curproc->sz;
-	// th->start_sp = curproc->sz;
 	th->tid = ++nexttid;
 	th->mainthread = curproc;
 	th->pid = curproc->pid;
@@ -150,7 +151,14 @@ int thread_create(thread_t *thread, void *(*start_routine)(void *), void *arg)
 	th->parent = curproc->parent;
 	th->retval = 0;
 	curproc->th_num++;
-	// cprintf("th->parent->pid %d\n", th->parent->pid);
+	for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
+	{
+		if (p->pid == curproc->pid && p->tid != 0)
+		{
+			p->sz = curproc->sz;
+			p->pgdir = curproc->pgdir;
+		}
+	}
 	*th->tf = *curproc->tf;
 	*thread = th->tid;
 
@@ -166,7 +174,7 @@ int thread_create(thread_t *thread, void *(*start_routine)(void *), void *arg)
 
 	th->state = RUNNABLE;
 
-	// cprintf("\ncreate tid: %d\n", th->tid);
+	// cprintf("\ncreated tid: %d\n", th->tid);
 	release(&ptable.lock);
 	return 0;
 }
@@ -292,6 +300,20 @@ exec를 제외한 나머지 프로세스의 자원을 모두 회수해주고 dea
      kill을 할 경우 프로세스의 killed를 1로 설정해주고 trap.c에서 exit 함수를 호출해 준다. 이때 exit 함수에서 join과 비슷하게 쓰레드일 경우 자원 회수를 해 주었다.
 
    ## sbrk
+    sbrk의 경우 malloc을 할때 시스템콜이 호출이되고 그 시스템 콜에서 growproc을 호출해 준다. 
+    나는 구조적으로 malloc을 할 경우 쓰레드들의 uvm가장위에 할당을 하게끔 디자인을 하였다. 그러기 위해서 쓰레드마다 sz를 최상단으로 맞추어 공유하고, pgdir을 공유하게 만들어 주었다. 
+즉, thread_create와 growproc 함수에서
+```
+for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
+	{
+		if (p->pid == curproc->pid && p->tid != 0)
+		{
+			p->sz = curproc->sz;
+			p->pgdir = curproc->pgdir;
+		}
+	}
+```
+이를 해서 sz와 pgdir을 같게 만들어주었다. growproc에서는 if조건에서 p->tid!=0의 조건을 빼주었다.
 
 
 
@@ -310,5 +332,7 @@ exec를 제외한 나머지 프로세스의 자원을 모두 회수해주고 dea
 
 
 thread_exec.c의 테스트 케이스에 대해서 원래는 새로 만들어지는 thread의 parent를 mainthread로 이어주었다. 하지만, 이것 때문에 hello를 출력하는 파일에서 exit함수를 호출해 주었을 때, wakeup1을 메인 쓰레드의 부모가 아닌 이미 지워진 mainthread를 깨워주어서 프로그램이 얼어버렸다. 그래서 새로 만들어지는 thread의 parent를 mainthread의 부모 프로세스로 이어주니 제대로 작동할 수 있었다. 
+
+sbrk를 하는중 처음에는 growproc에서만 각각의 쓰레드의 sz를 malloc을 호출한 쓰레드와 같게 설정해 주었는데 생각해보니 애초에 각각의 쓰레드의 sz가 프로세스의 전체 sz와 같지 않아서 문제가 생겼었다. 그래서 thread_create 함수에서 pid가 같은 쓰레드의 sz와 pgdir을 공유하게 만들어 주었다.
 
 
