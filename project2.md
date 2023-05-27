@@ -15,7 +15,9 @@
 
 ## Process memory limitation
    + ### design
-   
+   while문으로 명령어를 받아와서 exit이라는 명령어가 들어올 때까지 돌릴 것이다. 그리고 들어온 명령어에 맞게 동작하게 디자인하겠다.
+
+
    + ### implement 
    프로세스의 memory limit을 나태내주기위해 proc 구조체에 limit을 선언해 주었고, 처음 프로세스가 만들어 질 때 0으로 리셋해 주었다.
 
@@ -85,9 +87,8 @@ kill 부분은 다음과 같이 구현해 주었다.
 그 후 기존의 kill함수를 사용하여 프로세스를 kill 해주었다.
 
 ### execute
-이 부분이 제일 고생했던 부분이였던 것 같다.
 
-우선, 구현은 다음과 같다.
+구현은 다음과 같다.
 
 <img width="284" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/03cb2e75-4f26-4d1a-9b45-4adbaaec3bc8">
 <img width="306" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/46680a85-900a-49d3-93e6-186ac25111ef">
@@ -106,8 +107,9 @@ exit함수를 호출해서 프로그램을 종료한다.
 
 ------------------------------------------------------------------------------------------------------------------------------------
 
-# thread
-
+# LWP
+## design
+   쓰레드를 만들때 기존의 프로세스에서 uvm부분 바로 위에 가드용 페이지와 스택용페이지를 쌓는 형식으로 디자인하였고, sbrk의 경우 malloc을 할때 시스템콜이 호출이되고 그 시스템 콜에서 growproc을 호출해 준다. 나는 구조적으로 malloc을 할 경우 쓰레드들의 uvm 가장위에 할당을 하게끔 디자인을 하였다.
 ## implement
    + ### thread_create
 ```
@@ -300,8 +302,7 @@ exec를 제외한 나머지 프로세스의 자원을 모두 회수해주고 dea
      kill을 할 경우 프로세스의 killed를 1로 설정해주고 trap.c에서 exit 함수를 호출해 준다. 이때 exit 함수에서 join과 비슷하게 쓰레드일 경우 자원 회수를 해 주었다.
 
    ## sbrk
-    sbrk의 경우 malloc을 할때 시스템콜이 호출이되고 그 시스템 콜에서 growproc을 호출해 준다. 
-    나는 구조적으로 malloc을 할 경우 쓰레드들의 uvm가장위에 할당을 하게끔 디자인을 하였다. 그러기 위해서 쓰레드마다 sz를 최상단으로 맞추어 공유하고, pgdir을 공유하게 만들어 주었다. 
+     sbrk의 경우 malloc을 할때 시스템콜이 호출이되고 그 시스템 콜에서 growproc을 호출해 준다. 나는 구조적으로 malloc을 할 경우 쓰레드들의 uvm가장위에 할당을 하게끔 디자인을 하였다. 그러기 위해서 쓰레드마다 sz를 최상단으로 맞추어 공유하고, pgdir을 공유하게 만들어 주었다. 
 즉, thread_create와 growproc 함수에서
 ```
 for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
