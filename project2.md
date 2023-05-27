@@ -294,7 +294,6 @@ int thread_join(thread_t thread, void **retval)
 thread_join은 자원을 회수해 준다. 해당되는 쓰레드를 찾아서 kstack을 회수해 준고, *retval을 설정해 준다.  
 
    ## exec
-     + clean_all_threads
 ```
 void clean_all_threads()
 {
@@ -344,7 +343,7 @@ for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
 ```
 이를 해서 sz와 pgdir을 같게 만들어주었다. growproc에서는 if조건에서 p->tid!=0의 조건을 빼주었다.
 
-#test
+# test
 + ## exec2 setmemorylimit pmanager
 memtest 는 페이지 크기 만큼 malloc을 해주는 함수이다. 
 
