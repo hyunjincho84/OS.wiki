@@ -319,7 +319,9 @@ for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
 #test
 + ## exec2 setmemorylimit pmanager
 memtest 는 페이지 크기 만큼 malloc을 해주는 함수이다. 
+
 <img width="400" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/38b623ae-05ec-4826-8fb9-5de32319911c">
+
 
 다음은 pmanager의 test이다 pmanager에 exec2와 setmemory가 포함되어있다.
 
