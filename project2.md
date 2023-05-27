@@ -76,7 +76,7 @@ unused와 zombie 즉, 죽을 프로세스를 제외하고 출력해 주었다.
 ### kill
 kill 부분은 다음과 같이 구현해 주었다.
 
-<img width="541" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/887bf394-376a-403b-a149-c8912439fd21">
+<img width="538" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/6f95c0d4-69e0-434d-a1e9-7b4f5dbe4887">
 
 여기서 atoi함수에 buf를 넣어 그중 숫자만 추출하기 위해 기존 atoi함수를 다음과 같이 변형해 주었다.
 
