@@ -20,10 +20,36 @@
    프로세스의 memory limit을 나태내주기위해 proc 구조체에 limit을 선언해 주었고, 처음 프로세스가 만들어 질 때 0으로 리셋해 주었다.
 
    함수 구현은 다음과 같다
-   
-   <img width="407" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/51497ee0-39eb-4bf0-ba5d-610d43f5e165">
+  ```
+int setmemorylimit(int pid, int limit)
+{
+	struct proc *p;
+	int flag = 0;
+	if (pid < 0 || limit < 0 || limit > 1000000001)
+		return -1;
+	for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
+	{
+		if (p->pid == pid)
+		{
+			if (p->sz * p->stacksize > limit)
+				return -1;
+			else
+			{
+				p->limit = limit;
+				flag = 1;
+			}
+		}
+	}
 
-위의 두 함수를 시스템콜로 등록해 주었다.
+	if (flag == 1)
+		return 0;
+	else
+		return -1;
+}
+```
+ 
+  
+위의 함수를 시스템콜로 등록해 주었다.
  이 함수가 유효하기 위해서 proc.c에서의 프로세스의 크기를 증가시키는 함수 growproc에서 다음과 같은 조건을 추가해 주었다.
 
 <img width="378" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/e41ceb77-f6e5-4c5d-bc8c-c724644847b3">
