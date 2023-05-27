@@ -326,10 +326,10 @@ void clean_all_threads()
 exec를 제외한 나머지 프로세스의 자원을 모두 회수해주고 dealloc을 통해서 uvm의 크기를 줄여준다. 이 함수를 exec함수에서 제일 처음에 호출해 준다.
 
    ## kill ,exit
-     kill을 할 경우 프로세스의 killed를 1로 설정해주고 trap.c에서 exit 함수를 호출해 준다. 이때 exit 함수에서 join과 비슷하게 쓰레드일 경우 자원 회수를 해 주었다.
+kill을 할 경우 프로세스의 killed를 1로 설정해주고 trap.c에서 exit 함수를 호출해 준다. 이때 exit 함수에서 join과 비슷하게 쓰레드일 경우 자원 회수를 해 주었다.
 
    ## sbrk
-     sbrk의 경우 malloc을 할때 시스템콜이 호출이되고 그 시스템 콜에서 growproc을 호출해 준다. 나는 구조적으로 malloc을 할 경우 쓰레드들의 uvm가장위에 할당을 하게끔 디자인을 하였다. 그러기 위해서 쓰레드마다 sz를 최상단으로 맞추어 공유하고, pgdir을 공유하게 만들어 주었다. 
+sbrk의 경우 malloc을 할때 시스템콜이 호출이되고 그 시스템 콜에서 growproc을 호출해 준다. 나는 구조적으로 malloc을 할 경우 쓰레드들의 uvm가장위에 할당을 하게끔 디자인을 하였다. 그러기 위해서 쓰레드마다 sz를 최상단으로 맞추어 공유하고, pgdir을 공유하게 만들어 주었다. 
 즉, thread_create와 growproc 함수에서
 ```
 for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
