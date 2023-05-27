@@ -69,8 +69,26 @@ list함수를 호출해 주는 방식을 사용하였다
 
 list 함수의 구현은 다음과 같다
 
-<img width="1101" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/b4f4d11b-592f-48cb-8da0-d422f4ad3313">
+```
+void list(void)
+{
+	struct proc *p;
+	int flag = 0;
 
+	for (p = ptable.proc; p < &ptable.proc[NPROC]; p++)
+	{
+		if (p->state == UNUSED || p->state == ZOMBIE || p->tid != 0)
+			continue;
+		else
+		{
+			cprintf("name: %s \t\t pid: %d \t\t stack size num: %d \t\t allocated memory size: %d \t\t max memeory limit: %d\n", p->name, p->pid, p->stacksize, p->sz, p->limit);
+			flag = 1;
+		}
+	}
+	if (flag == 0)
+		cprintf("no proc on running\n");
+}
+```
 unused와 zombie 즉, 죽을 프로세스를 제외하고 출력해 주었다.
 
 ### kill
