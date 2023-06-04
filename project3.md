@@ -4,7 +4,7 @@
      이 방식 그대로 double indirect, triple indirect로 확장을 시켜준다.
 
  + ## implement
-   ++ ### fs.h
+  ++ ### fs.h
 ```
 #define NDIRECT 10
 #define NINDIRECT (BSIZE / sizeof(uint))
