@@ -1,10 +1,10 @@
 # multi indirect
  + ## design
-  ++ 기존 xv6는 우선적으로 direct 영역에 저장을 하고 이 영역에 못 담는 다면 single indirect에 저장을 한다
+   + 기존 xv6는 우선적으로 direct 영역에 저장을 하고 이 영역에 못 담는 다면 single indirect에 저장을 한다
      이 방식 그대로 double indirect, triple indirect로 확장을 시켜준다.
 
  + ## implement
-  ++ ### fs.h
+   + ### fs.h
 ```
 #define NDIRECT 10
 #define NINDIRECT (BSIZE / sizeof(uint))
@@ -35,5 +35,6 @@ struct dinode {
    + 목표는 특정 상황에서 buffer를 flush해 주는 것이고, 이는 end_op에서 발생한다. 이때 flush할때의 조건을 고쳐준다.
  + # Implement
    + ## log.c
+    
     
 
