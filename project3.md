@@ -35,6 +35,28 @@ struct dinode {
    + 목표는 특정 상황에서 buffer를 flush해 주는 것이고, 이는 end_op에서 발생한다. 이때 flush할때의 조건을 고쳐준다.
  + # Implement
    + ## log.c
-    
+    ```
+   int sync(void)
+{
+  acquire(&log.lock);
+
+  while (log.committing || log.outstanding)
+    sleep(&log, &log.lock);
+
+  log.committing = 1;
+  release(&log.lock);
+
+  commit();
+  acquire(&log.lock);
+  log.committing = 0;
+  wakeup(&log);
+  release(&log.lock);
+
+  return log.lh.n;
+}
+```
+sync()함수는 기본적으로 end_op에서의 do_commit 으로 들어가는 부분과 비슷한 형식으로 flush를 해준다.
+
+end_op()에는 begin_op와 같은 조건을 추가해 줘서 buff가 가득찼을 때 commit을 하게끔 만들어 준다.
     
 
