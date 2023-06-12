@@ -181,8 +181,11 @@ end_op()에는 begin_op와 같은 조건을 추가해 줘서 buff가 가득찼�
 
 # Test
  + ## Triple Direct
+참고문헌: https://github.com/dycha0430/HYU-ELE3021/blob/7b54f60dcb04f3dd17e50842ce5c3dc523f5e34e/xv6-public/synctest.c#L16
 
+<img width="170" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/11d1a700-3cf5-4960-ba97-c015bf71cbca">
 
+다음과 같이 큰 파일을 쓰고 읽기가 가능하다.
 
  + ## Symbolic link
     
@@ -190,4 +193,6 @@ end_op()에는 begin_op와 같은 조건을 추가해 줘서 buff가 가득찼�
 
 여기에서 link1 파일은 실행시 link1을 출력한다.
     
+  + ## Sync
+이 함수에 대한 test는 실행하지 못하였다.
 
