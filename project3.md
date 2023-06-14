@@ -194,8 +194,6 @@ end_op()에는 begin_op와 같은 조건을 추가해 줘서 buff가 가득찼�
 
 여기에서 link1 파일은 실행시 link1을 출력한다.
 
-<img width="194" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/a5398d90-60c8-434d-a992-01b19049486e">
-
 원본 파일을 지우면 링크 파일 실행이 안된다.
 
 <img width="194" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/a75863fb-963e-4052-b57c-f647baf6a493">
