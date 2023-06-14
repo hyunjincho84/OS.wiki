@@ -76,7 +76,8 @@ int sys_symlink(void)
 
 우선 인자를 받아오고, stat.h에 선언된 심볼릭 타입으로 create을 해주었고, addrs의 한칸한칸 원본파일의 path를 넣어주었다.
    + ### fs.c
-    readi함수에서 다음과 같은 조건을 추가해주었다.
+    readi에서 다음과 같은 조건을 추가해주었다. 또한 sysfile.c sys_open에도 다음과 같은 조건을 추가해서 링크 파일을 열때 원본
+    파일이 열릴수 있게 했다.
 
 ```
 if(ip->type == T_SYMLINK)
@@ -192,6 +193,15 @@ end_op()에는 begin_op와 같은 조건을 추가해 줘서 buff가 가득찼�
 <img width="170" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/ed96bf44-7c43-404e-877e-b555923724eb">
 
 여기에서 link1 파일은 실행시 link1을 출력한다.
+
+<img width="194" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/a5398d90-60c8-434d-a992-01b19049486e">
+
+원본 파일을 지우면 링크 파일 실행이 안된다.
+
+<img width="194" alt="image" src="https://github.com/hyunjincho84/OS/assets/122242217/a75863fb-963e-4052-b57c-f647baf6a493">
+
+
+링크 파일에 write를 하면 원본 파일에도 write된다. 원본파일의 사이즈도 증가했다.
     
   + ## Sync
 ln.c에서 심볼릭 링크 파일을 만들 때, sync를 해주었다면 다시 재부팅 했을 때 ls 명령어를 치면 링크 파일이 남아있었고, sync를 해주지 않는다면, 링크파일이 디스크에 써지지 않아서 
